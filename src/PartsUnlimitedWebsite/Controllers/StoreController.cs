@@ -1,8 +1,8 @@
 ﻿// Copyright (c) Microsoft. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-using Microsoft.AspNet.Mvc;
-using Microsoft.Framework.Caching.Memory;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using PartsUnlimited.Models;
 using System;
 using System.Linq;
@@ -48,16 +48,9 @@ namespace PartsUnlimited.Controllers
         {
             Product productData;
 
-            if (!_cache.TryGetValue(string.Format("product_{0}", id), out productData))
-            {
-                productData = _db.Products.Single(a => a.ProductId == id);
-                productData.Category = _db.Categories.Single(g => g.CategoryId == productData.CategoryId);
+            productData = _db.Products.Single(a => a.ProductId == id);
+            productData.Category = _db.Categories.Single(g => g.CategoryId == productData.CategoryId);
 
-                if (productData != null)
-                {
-                    _cache.Set(string.Format("product_{0}", id), productData, new MemoryCacheEntryOptions().SetSlidingExpiration(TimeSpan.FromMinutes(10)));
-                }                
-            }
 
             return View(productData);
         }

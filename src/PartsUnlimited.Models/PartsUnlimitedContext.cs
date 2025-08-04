@@ -1,18 +1,14 @@
 ﻿// Copyright (c) Microsoft. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-using Microsoft.AspNet.Identity.EntityFramework;
-using Microsoft.Data.Entity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace PartsUnlimited.Models
 {
     public class PartsUnlimitedContext : IdentityDbContext<ApplicationUser>, IPartsUnlimitedContext
     {
         private readonly string _connectionString;
-
-        public PartsUnlimitedContext()
-        {
-        }
 
         public PartsUnlimitedContext(string connectionString)
         {
@@ -29,22 +25,27 @@ namespace PartsUnlimited.Models
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
-            builder.Entity<Product>().Key(a => a.ProductId);
-            builder.Entity<Order>().Key(o => o.OrderId);
-            builder.Entity<Category>().Key(g => g.CategoryId);
-            builder.Entity<CartItem>().Key(c => c.CartItemId);
-            builder.Entity<OrderDetail>().Key(o => o.OrderDetailId);
-            builder.Entity<Raincheck>().Key(o => o.RaincheckId);
-            builder.Entity<Store>().Key(o => o.StoreId);
+            builder.Entity<Product>().Ignore(a => a.ProductDetailList).HasKey(a => a.ProductId);
+            builder.Entity<Order>().HasKey(o => o.OrderId);
+            builder.Entity<Category>().HasKey(g => g.CategoryId);
+            builder.Entity<CartItem>().HasKey(c => c.CartItemId);
+            builder.Entity<OrderDetail>().HasKey(o => o.OrderDetailId);
+            builder.Entity<Raincheck>().HasKey(o => o.RaincheckId);
+            builder.Entity<Store>().HasKey(o => o.StoreId);
 
             base.OnModelCreating(builder);
         }
 
-        protected override void OnConfiguring(EntityOptionsBuilder optionsBuilder)
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
+
             if (!string.IsNullOrWhiteSpace(_connectionString))
             {
                 optionsBuilder.UseSqlServer(_connectionString);
+            }else
+            {
+                System.Data.SqlClient.SqlConnectionStringBuilder builder = new System.Data.SqlClient.SqlConnectionStringBuilder(_connectionString);
+                optionsBuilder.UseInMemoryDatabase("Test");
             }
         }
     }

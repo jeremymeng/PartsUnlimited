@@ -3,7 +3,8 @@
 
 using System;
 using Microsoft.Azure.WebJobs;
-using Microsoft.Framework.Configuration;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration.Json;
 
 namespace PartsUnlimited.WebJobs.UpdateProductInventory
 {
@@ -12,10 +13,10 @@ namespace PartsUnlimited.WebJobs.UpdateProductInventory
         public int Main(string[] args)
         {
             var builder = new ConfigurationBuilder();
-            builder.Add(new JsonConfigurationSource("config.json"));
+            builder.Add(new JsonConfigurationSource { Path = "config.json" });
             var config = builder.Build();
-            var webjobsConnectionString = config.Get("Data:AzureWebJobsStorage:ConnectionString");
-            var dbConnectionString = config.Get("Data:DefaultConnection:ConnectionString");
+            var webjobsConnectionString = config["Data:AzureWebJobsStorage:ConnectionString"];
+            var dbConnectionString = config["Data:DefaultConnection:ConnectionString"];
 
             if (string.IsNullOrWhiteSpace(webjobsConnectionString))
             {

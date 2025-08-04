@@ -1,54 +1,57 @@
 ﻿// Copyright (c) Microsoft. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-using Microsoft.AspNet.Builder;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace PartsUnlimited.Security
 {
     internal static class AppBuilderLoginProviderExtensions
     {
-        public static void AddLoginProviders(this IApplicationBuilder app, ILoginProviders loginProviders)
+        public static IConfigurationRoot Configuration { get; }
+
+        public static void AddLoginProviders(this IServiceCollection services, ILoginProviders loginProviders)
         {
             if (loginProviders.Azure.Use)
             {
-                app.UseOpenIdConnectAuthentication(options =>
-                {
-                    options.ClientId = loginProviders.Azure.ClientId;
-                    options.Authority = loginProviders.Azure.Authority;
-                    options.RedirectUri = loginProviders.Azure.RedirectUri;
-
-                    if (!string.IsNullOrWhiteSpace(loginProviders.Azure.Caption))
-                    {
-                        options.Caption = loginProviders.Azure.Caption;
-                    }
-                });
+                services.AddAuthentication(options => {
+                                            options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                                            options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
+                                        })
+                        .AddCookie()
+                        .AddOpenIdConnect(options => {
+                            options.Authority = Configuration["auth:oidc:authority"];
+                            options.ClientId = Configuration["auth:oidc:clientid"];
+                        });
             }
 
             if (loginProviders.Facebook.Use)
             {
-                app.UseFacebookAuthentication(options =>
-                {
-                    options.AppId = loginProviders.Facebook.Key;
-                    options.AppSecret = loginProviders.Facebook.Secret;
-                });
+                services.AddAuthentication()
+                        .AddFacebook(options => {
+                            options.AppId = Configuration["auth:facebook:appid"];
+                            options.AppSecret = Configuration["auth:facebook:appsecret"];
+                        });
             }
 
             if (loginProviders.Google.Use)
             {
-                app.UseGoogleAuthentication(options =>
-                {
-                    options.ClientId = loginProviders.Google.Key;
-                    options.ClientSecret = loginProviders.Google.Secret;
-                });
+                services.AddAuthentication()
+                        .AddGoogle(options => {
+                            options.ClientId = Configuration["auth:google:clientid"];
+                            options.ClientSecret = Configuration["auth:google:clientsecret"];
+                        });
             }
 
             if (loginProviders.Twitter.Use)
             {
-                app.UseTwitterAuthentication(options =>
-                {
-                    options.ConsumerKey = loginProviders.Twitter.Key;
-                    options.ConsumerSecret = loginProviders.Twitter.Secret;
-                });
+                services.AddAuthentication()
+                        .AddTwitter(options => {
+                            options.ConsumerKey = Configuration["auth:twitter:consumerkey"];
+                            options.ConsumerSecret = Configuration["auth:twitter:consumersecret"];
+                        });
             }
 
             if (loginProviders.Microsoft.Use)
@@ -69,12 +72,11 @@ namespace PartsUnlimited.Security
                 //The sample app can then be run via:
                 // k web
 
-                app.UseMicrosoftAccountAuthentication(options =>
-                {
-                    options.Caption = "MicrosoftAccount - Requires project changes";
-                    options.ClientId = loginProviders.Microsoft.Key;
-                    options.ClientSecret = loginProviders.Microsoft.Secret;
-                });
+                services.AddAuthentication()
+                        .AddMicrosoftAccount(options => {
+                            options.ClientId = Configuration["auth:microsoft:clientid"];
+                            options.ClientSecret = Configuration["auth:microsoft:clientsecret"];
+                        });
             }
         }
     }

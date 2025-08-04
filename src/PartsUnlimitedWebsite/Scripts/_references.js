@@ -1,6 +1,5 @@
-﻿/// <reference path="../gruntfile.js" />
+﻿<reference path="../gruntfile.js" />;
 /// <reference path="AppInsights.js" />
-/// <reference path="NewStoreArrivals.js" />
 /// <reference path="../wwwroot/lib/bootstrap/bootstrap.js" />
 /// <reference path="../wwwroot/lib/jquery/jquery.js" />
 /// <reference path="../wwwroot/lib/jquery-ui/jquery-ui.js" />
@@ -126,8 +125,6 @@
 /// <reference path="../wwwroot/lib/modernizr/test/qunit/qunit.js" />
 /// <reference path="../wwwroot/lib/modernizr/test/qunit/run-qunit.js" />
 /// <reference path="../wwwroot/lib/respond/respond.src.js" />
-/// <reference path="../wwwroot/lib/signalr/jquery.signalR.js" />
 /// <reference path="../wwwroot/Scripts/AppInsights.js" />
-/// <reference path="../wwwroot/Scripts/NewStoreArrivals.js" />
 /// <reference path="../wwwroot/lib/bootstrap-switch/bootstrap-switch.js" />
 /// <reference path="ui-initialization.js" />

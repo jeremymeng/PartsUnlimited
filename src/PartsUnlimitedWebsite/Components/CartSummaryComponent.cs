@@ -1,7 +1,7 @@
 ﻿// Copyright (c) Microsoft. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-using Microsoft.AspNet.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using PartsUnlimited.Models;
 using System.Linq;
 using System.Threading.Tasks;
@@ -30,7 +30,7 @@ namespace PartsUnlimited.Components
 
         private Task<IOrderedEnumerable<CartSummeryComponentModel>> GetCartItems()
         {
-            var cart = ShoppingCart.GetCart(_db, Context);
+            var cart = ShoppingCart.GetCart(_db, HttpContext);
 
             var cartItems = cart.GetCartItems()
                 .Select(a => new CartSummeryComponentModel { Title = a.Product.Title, Count = a.Count })
