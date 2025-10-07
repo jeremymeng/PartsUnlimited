@@ -1,81 +1,102 @@
 ﻿// Copyright (c) Microsoft. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-using Microsoft.Framework.Configuration;
+using FluentAssertions;
+using Microsoft.Extensions.Configuration;
 using NSubstitute;
 using PartsUnlimited.WebsiteConfiguration;
-using System.Collections.Generic;
-using System.Linq;
 using Xunit;
 
-namespace PartsUnlimited.Utils
+namespace PartsUnlimited.Utils;
+
+public class ContentDeliveryNetworkConfigurationTests
 {
-    public class ContentDeliveryNetworkConfigurationTests
+    [Theory]
+    [InlineData("some/test/path")]
+    [InlineData("https://cdn.example.com/images")]
+    public void Images_ShouldReturnConfiguredValue(string imageCdn)
     {
-        [Fact]
-        public void ImageContent()
+        // Arrange
+        var config = Substitute.For<IConfiguration>();
+        config["images"].Returns(imageCdn);
+
+        // Act
+        var cdnConfig = new ContentDeliveryNetworkConfiguration(config);
+
+        // Assert
+        cdnConfig.Images.Should().Be(imageCdn);
+    }
+
+    [Fact]
+    public void Images_ShouldReturnNull_WhenNotConfigured()
+    {
+        // Arrange
+        var config = Substitute.For<IConfiguration>();
+        config["images"].Returns((string?)null);
+
+        // Act
+        var cdnConfig = new ContentDeliveryNetworkConfiguration(config);
+
+        // Assert
+        cdnConfig.Images.Should().BeNull();
+    }
+
+    [Fact]
+    public void Scripts_ShouldParseMultiplePaths()
+    {
+        // Arrange
+        var values = new[]
         {
-            const string ImageCdn = "some/test/path";
+            new ConfigPathHelper { Name = "item1", Path = "path1 path3  path4" },
+            new ConfigPathHelper { Name = "item2", Path = "path2" },
+        };
+        var config = Substitute.For<IConfiguration>();
+        var scriptsConfigSection = CreateConfigSection(values);
+        config.GetSection("Scripts").Returns(scriptsConfigSection);
 
-            var config = Substitute.For<IConfiguration>();
-            config.Get("images").Returns(ImageCdn);
+        // Act
+        var cdnConfig = new ContentDeliveryNetworkConfiguration(config);
 
-            var cdnConfig = new ContentDeliveryNetworkConfiguration(config);
+        // Assert
+        cdnConfig.Scripts.Should().HaveCount(2);
+        cdnConfig.Scripts["item1"].Should().BeEquivalentTo(["path1", "path3", "path4"]);
+        cdnConfig.Scripts["item2"].Should().BeEquivalentTo(["path2"]);
+    }
 
-            Assert.Equal(ImageCdn, cdnConfig.Images);
-        }
+    [Fact]
+    public void Scripts_ShouldHandleEmptyConfiguration()
+    {
+        // Arrange
+        var config = Substitute.For<IConfiguration>();
+        var emptySection = Substitute.For<IConfigurationSection>();
+        emptySection.GetChildren().Returns([]);
+        config.GetSection("Scripts").Returns(emptySection);
 
-        [Fact]
-        public void ImageContentNull()
+        // Act
+        var cdnConfig = new ContentDeliveryNetworkConfiguration(config);
+
+        // Assert
+        cdnConfig.Scripts.Should().BeEmpty();
+    }
+
+    private static IConfigurationSection CreateConfigSection(IEnumerable<ConfigPathHelper> values)
+    {
+        var section = Substitute.For<IConfigurationSection>();
+        var sections = values.Select(value =>
         {
-            var config = Substitute.For<IConfiguration>();
-            config.Get("images").Returns((string)null);
-            var cdnConfig = new ContentDeliveryNetworkConfiguration(config);
+            var childSection = Substitute.For<IConfigurationSection>();
+            childSection.Key.Returns(value.Name);
+            childSection.Value.Returns(value.Path);
+            return childSection;
+        }).ToList();
 
-            Assert.Null(cdnConfig.Images);
-        }
+        section.GetChildren().Returns(sections);
+        return section;
+    }
 
-        [Fact]
-        public void ScriptStylesParse()
-        {
-            var values = new[]
-            {
-                new ConfigPathHelper{ Name="item1", Path="path1 path3  path4"},
-                new ConfigPathHelper{ Name="item2", Path="path2"},
-            };
-
-            var config = Substitute.For<IConfiguration>();
-            var scriptsConfig = CreateConfig(values);
-            config.GetConfigurationSection("Scripts").Returns(scriptsConfig);
-
-            var cdnConfig = new ContentDeliveryNetworkConfiguration(config);
-
-            Assert.Equal(2, cdnConfig.Scripts.Count);
-            Assert.Equal(new[] { "path1", "path3", "path4" }, cdnConfig.Scripts["item1"]);
-            Assert.Equal(new[] { "path2" }, cdnConfig.Scripts["item2"]);
-        }
-
-        private IConfiguration CreateConfig(IEnumerable<ConfigPathHelper> values)
-        {
-            var config = Substitute.For<IConfiguration>();
-            var emptyConfig = Substitute.For<IConfiguration>();
-
-            var subkeys = values.Select(v => new KeyValuePair<string, IConfiguration>(v.Name, emptyConfig));
-
-            config.GetConfigurationSections().Returns(subkeys);
-
-            foreach (var value in values)
-            {
-                config.Get(value.Name).Returns(value.Path);
-            }
-
-            return config;
-        }
-
-        private class ConfigPathHelper
-        {
-            public string Path { get; set; }
-            public string Name { get; set; }
-        }
+    private record ConfigPathHelper
+    {
+        public required string Path { get; init; }
+        public required string Name { get; init; }
     }
 }

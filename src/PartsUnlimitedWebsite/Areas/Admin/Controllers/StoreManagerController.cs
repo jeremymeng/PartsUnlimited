@@ -1,19 +1,16 @@
 ﻿// Copyright (c) Microsoft. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-using Microsoft.AspNet.Mvc;
-using Microsoft.AspNet.Mvc.Rendering;
-using Microsoft.AspNet.SignalR;
-using Microsoft.AspNet.SignalR.Infrastructure;
-using Microsoft.Data.Entity;
-using Microsoft.Framework.Caching.Memory;
-using PartsUnlimited.Hubs;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using PartsUnlimited.Models;
-using PartsUnlimited.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+//using Microsoft.AspNetCore.Server.Kestrel.Internal.Http;
 
 namespace PartsUnlimited.Areas.Admin.Controllers
 {
@@ -23,13 +20,11 @@ namespace PartsUnlimited.Areas.Admin.Controllers
     public class StoreManagerController : AdminController
     {
         private readonly IPartsUnlimitedContext _db;
-        private readonly IHubContext _annoucementHub;
-        private readonly IMemoryCache _cache;
+         private readonly IMemoryCache _cache;
 
-        public StoreManagerController(IPartsUnlimitedContext context, IConnectionManager connectionManager, IMemoryCache memoryCache)
+        public StoreManagerController(IPartsUnlimitedContext context, IMemoryCache memoryCache)
         {
             _db = context;
-            _annoucementHub = connectionManager.GetHubContext<AnnouncementHub>();
             _cache = memoryCache;
         }
 
@@ -110,11 +105,10 @@ namespace PartsUnlimited.Areas.Admin.Controllers
         {
             string cacheId = string.Format("product_{0}", id);
 
-            Product product;
-            if (!_cache.TryGetValue(cacheId, out product))
+            if (!_cache.TryGetValue(cacheId, out Product product))
             {
                 //If this returns null, don't stick it in the cache
-                product =  _db.Products.Where(a => a.ProductId == id).FirstOrDefault();
+                product =  _db.Products.FirstOrDefault(a => a.ProductId == id);
 
                 if (product != null)
                 {
@@ -126,7 +120,7 @@ namespace PartsUnlimited.Areas.Admin.Controllers
             if (product == null)
             {
                 _cache.Remove(cacheId);
-                return View(product);
+                return View((Product)null);
             }
 
             // TODO [EF] We don't query related data as yet. We have to populate this until we do automatically.
@@ -150,8 +144,7 @@ namespace PartsUnlimited.Areas.Admin.Controllers
             if (ModelState.IsValid)
             {
                 _db.Products.Add(product);
-                await _db.SaveChangesAsync(Context.RequestAborted);
-                _annoucementHub.Clients.All.announcement(new ProductData() { Title = product.Title, Url = Url.Action("Details", "Store", new { id = product.ProductId }) });
+                await _db.SaveChangesAsync(HttpContext.RequestAborted);
                 _cache.Remove("announcementProduct");
                 return RedirectToAction("Index");
             }
@@ -164,13 +157,8 @@ namespace PartsUnlimited.Areas.Admin.Controllers
         // GET: /StoreManager/Edit/5
         public IActionResult Edit(int id)
         {
-            Product product = _db.Products.Where(a => a.ProductId == id).FirstOrDefault();
+            Product product = _db.Products.FirstOrDefault(a => a.ProductId == id);
             ViewBag.Categories = new SelectList(_db.Categories, "CategoryId", "Name", product.CategoryId).ToList();
-
-            if (product == null)
-            {
-                return View(product);
-            }
 
             return View(product);
         }
@@ -184,7 +172,7 @@ namespace PartsUnlimited.Areas.Admin.Controllers
             if (ModelState.IsValid)
             {
                 _db.Entry(product).State = EntityState.Modified;
-                await _db.SaveChangesAsync(Context.RequestAborted);
+                await _db.SaveChangesAsync(HttpContext.RequestAborted);
                 //Invalidate the cache entry as it is modified
                 _cache.Remove(string.Format("product_{0}", product.ProductId));
                 return RedirectToAction("Index");
@@ -198,7 +186,7 @@ namespace PartsUnlimited.Areas.Admin.Controllers
         // GET: /StoreManager/RemoveProduct/5
         public IActionResult RemoveProduct(int id)
         {
-            Product product = _db.Products.Where(a => a.ProductId == id).FirstOrDefault();
+            Product product = _db.Products.FirstOrDefault(a => a.ProductId == id);
             return View(product);
         }
 
@@ -207,8 +195,8 @@ namespace PartsUnlimited.Areas.Admin.Controllers
         [HttpPost, ActionName("RemoveProduct")]
         public async Task<IActionResult> RemoveProductConfirmed(int id)
         {
-            Product product = _db.Products.Where(a => a.ProductId == id).FirstOrDefault();
-            CartItem cartItem = _db.CartItems.Where(a => a.ProductId == id).FirstOrDefault();
+            Product product = _db.Products.FirstOrDefault(a => a.ProductId == id);
+            CartItem cartItem = _db.CartItems.FirstOrDefault(a => a.ProductId == id);
             List<OrderDetail> orderDetail = _db.OrderDetails.Where(a => a.ProductId == id).ToList();
             List<Raincheck> rainCheck = _db.RainChecks.Where(a => a.ProductId == id).ToList();
 
@@ -217,23 +205,17 @@ namespace PartsUnlimited.Areas.Admin.Controllers
                 if (cartItem != null)
                 {
                     _db.CartItems.Remove(cartItem);
-                    await _db.SaveChangesAsync(Context.RequestAborted);
+                    await _db.SaveChangesAsync(HttpContext.RequestAborted);
                 }
 
-                if (orderDetail != null)
-                {
-                    _db.OrderDetails.RemoveRange(orderDetail);
-                    await _db.SaveChangesAsync(Context.RequestAborted);
-                }
+                _db.OrderDetails.RemoveRange(orderDetail);
+                await _db.SaveChangesAsync(HttpContext.RequestAborted);
 
-                if (rainCheck != null)
-                {
-                    _db.RainChecks.RemoveRange(rainCheck);
-                    await _db.SaveChangesAsync(Context.RequestAborted);
-                }
+                _db.RainChecks.RemoveRange(rainCheck);
+                await _db.SaveChangesAsync(HttpContext.RequestAborted);
 
                 _db.Products.Remove(product);
-                await _db.SaveChangesAsync(Context.RequestAborted);
+                await _db.SaveChangesAsync(HttpContext.RequestAborted);
                 //Remove the cache entry as it is removed
                 _cache.Remove(string.Format("product_{0}", id));
             }

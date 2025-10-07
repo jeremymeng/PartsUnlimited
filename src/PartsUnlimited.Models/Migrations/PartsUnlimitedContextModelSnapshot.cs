@@ -1,353 +1,382 @@
-// Copyright (c) Microsoft. All rights reserved.
-// Licensed under the MIT license. See LICENSE file in the project root for full license information.
-
 using System;
-using Microsoft.Data.Entity;
-using Microsoft.Data.Entity.Metadata;
-using Microsoft.Data.Entity.Relational.Migrations.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using PartsUnlimited.Models;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace PartsUnlimited.Models.Migrations
 {
-    [ContextType(typeof(PartsUnlimitedContext))]
+    [DbContext(typeof(PartsUnlimitedContext))]
     partial class PartsUnlimitedContextModelSnapshot : ModelSnapshot
     {
-        public override void BuildModel(ModelBuilder builder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
-            builder
-                .Annotation("SqlServer:ValueGeneration", "Identity");
-            
-            builder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityRole", b =>
+            modelBuilder
+                .HasAnnotation("ProductVersion", "7.0.0-rc1-16348")
+                .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+            modelBuilder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityRole", b =>
                 {
-                    b.Property<string>("Id")
-                        .GenerateValueOnAdd();
-                    
+                    b.Property<string>("Id");
+
                     b.Property<string>("ConcurrencyStamp")
-                        .ConcurrencyToken();
-                    
-                    b.Property<string>("Name");
-                    
-                    b.Property<string>("NormalizedName");
-                    
-                    b.Key("Id");
-                    
-                    b.Annotation("Relational:TableName", "AspNetRoles");
+                        .IsConcurrencyToken();
+
+                    b.Property<string>("Name")
+                        .HasAnnotation("MaxLength", 256);
+
+                    b.Property<string>("NormalizedName")
+                        .HasAnnotation("MaxLength", 256);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .HasAnnotation("Relational:Name", "RoleNameIndex");
+
+                    b.HasAnnotation("Relational:TableName", "AspNetRoles");
                 });
-            
-            builder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityRoleClaim<string>", b =>
+
+            modelBuilder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityRoleClaim<string>", b =>
                 {
                     b.Property<int>("Id")
-                        .GenerateValueOnAdd()
-                        .StoreGeneratedPattern(StoreGeneratedPattern.Identity);
-                    
+                        .ValueGeneratedOnAdd();
+
                     b.Property<string>("ClaimType");
-                    
+
                     b.Property<string>("ClaimValue");
-                    
-                    b.Property<string>("RoleId");
-                    
-                    b.Key("Id");
-                    
-                    b.Annotation("Relational:TableName", "AspNetRoleClaims");
+
+                    b.Property<string>("RoleId")
+                        .IsRequired();
+
+                    b.HasKey("Id");
+
+                    b.HasAnnotation("Relational:TableName", "AspNetRoleClaims");
                 });
-            
-            builder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityUserClaim<string>", b =>
+
+            modelBuilder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityUserClaim<string>", b =>
                 {
                     b.Property<int>("Id")
-                        .GenerateValueOnAdd()
-                        .StoreGeneratedPattern(StoreGeneratedPattern.Identity);
-                    
+                        .ValueGeneratedOnAdd();
+
                     b.Property<string>("ClaimType");
-                    
+
                     b.Property<string>("ClaimValue");
-                    
-                    b.Property<string>("UserId");
-                    
-                    b.Key("Id");
-                    
-                    b.Annotation("Relational:TableName", "AspNetUserClaims");
+
+                    b.Property<string>("UserId")
+                        .IsRequired();
+
+                    b.HasKey("Id");
+
+                    b.HasAnnotation("Relational:TableName", "AspNetUserClaims");
                 });
-            
-            builder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityUserLogin<string>", b =>
+
+            modelBuilder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityUserLogin<string>", b =>
                 {
-                    b.Property<string>("LoginProvider")
-                        .GenerateValueOnAdd();
-                    
-                    b.Property<string>("ProviderKey")
-                        .GenerateValueOnAdd();
-                    
+                    b.Property<string>("LoginProvider");
+
+                    b.Property<string>("ProviderKey");
+
                     b.Property<string>("ProviderDisplayName");
-                    
-                    b.Property<string>("UserId");
-                    
-                    b.Key("LoginProvider", "ProviderKey");
-                    
-                    b.Annotation("Relational:TableName", "AspNetUserLogins");
+
+                    b.Property<string>("UserId")
+                        .IsRequired();
+
+                    b.HasKey("LoginProvider", "ProviderKey");
+
+                    b.HasAnnotation("Relational:TableName", "AspNetUserLogins");
                 });
-            
-            builder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityUserRole<string>", b =>
+
+            modelBuilder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityUserRole<string>", b =>
                 {
                     b.Property<string>("UserId");
-                    
+
                     b.Property<string>("RoleId");
-                    
-                    b.Key("UserId", "RoleId");
-                    
-                    b.Annotation("Relational:TableName", "AspNetUserRoles");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasAnnotation("Relational:TableName", "AspNetUserRoles");
                 });
-            
-            builder.Entity("PartsUnlimited.Models.ApplicationUser", b =>
+
+            modelBuilder.Entity("PartsUnlimited.Models.ApplicationUser", b =>
                 {
-                    b.Property<string>("Id")
-                        .GenerateValueOnAdd();
-                    
+                    b.Property<string>("Id");
+
                     b.Property<int>("AccessFailedCount");
-                    
+
                     b.Property<string>("ConcurrencyStamp")
-                        .ConcurrencyToken();
-                    
-                    b.Property<string>("Email");
-                    
+                        .IsConcurrencyToken();
+
+                    b.Property<string>("Email")
+                        .HasAnnotation("MaxLength", 256);
+
                     b.Property<bool>("EmailConfirmed");
-                    
+
                     b.Property<bool>("LockoutEnabled");
-                    
+
                     b.Property<DateTimeOffset?>("LockoutEnd");
-                    
+
                     b.Property<string>("Name");
-                    
-                    b.Property<string>("NormalizedEmail");
-                    
-                    b.Property<string>("NormalizedUserName");
-                    
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasAnnotation("MaxLength", 256);
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasAnnotation("MaxLength", 256);
+
                     b.Property<string>("PasswordHash");
-                    
+
                     b.Property<string>("PhoneNumber");
-                    
+
                     b.Property<bool>("PhoneNumberConfirmed");
-                    
+
                     b.Property<string>("SecurityStamp");
-                    
+
                     b.Property<bool>("TwoFactorEnabled");
-                    
-                    b.Property<string>("UserName");
-                    
-                    b.Key("Id");
-                    
-                    b.Annotation("Relational:TableName", "AspNetUsers");
+
+                    b.Property<string>("UserName")
+                        .HasAnnotation("MaxLength", 256);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasAnnotation("Relational:Name", "EmailIndex");
+
+                    b.HasIndex("NormalizedUserName")
+                        .HasAnnotation("Relational:Name", "UserNameIndex");
+
+                    b.HasAnnotation("Relational:TableName", "AspNetUsers");
                 });
-            
-            builder.Entity("PartsUnlimited.Models.CartItem", b =>
+
+            modelBuilder.Entity("PartsUnlimited.Models.CartItem", b =>
                 {
                     b.Property<int>("CartItemId")
-                        .GenerateValueOnAdd()
-                        .StoreGeneratedPattern(StoreGeneratedPattern.Identity);
-                    
-                    b.Property<string>("CartId");
-                    
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<string>("CartId")
+                        .IsRequired();
+
                     b.Property<int>("Count");
-                    
+
                     b.Property<DateTime>("DateCreated");
-                    
+
                     b.Property<int>("ProductId");
-                    
-                    b.Key("CartItemId");
+
+                    b.HasKey("CartItemId");
                 });
-            
-            builder.Entity("PartsUnlimited.Models.Category", b =>
+
+            modelBuilder.Entity("PartsUnlimited.Models.Category", b =>
                 {
                     b.Property<int>("CategoryId")
-                        .GenerateValueOnAdd()
-                        .StoreGeneratedPattern(StoreGeneratedPattern.Identity);
-                    
+                        .ValueGeneratedOnAdd();
+
                     b.Property<string>("Description");
-                    
+
                     b.Property<string>("ImageUrl");
-                    
-                    b.Property<string>("Name");
-                    
-                    b.Key("CategoryId");
+
+                    b.Property<string>("Name")
+                        .IsRequired();
+
+                    b.HasKey("CategoryId");
                 });
-            
-            builder.Entity("PartsUnlimited.Models.Order", b =>
+
+            modelBuilder.Entity("PartsUnlimited.Models.Order", b =>
                 {
                     b.Property<int>("OrderId")
-                        .GenerateValueOnAdd()
-                        .StoreGeneratedPattern(StoreGeneratedPattern.Identity);
-                    
-                    b.Property<string>("Address");
-                    
-                    b.Property<string>("City");
-                    
-                    b.Property<string>("Country");
-                    
-                    b.Property<string>("Email");
-                    
-                    b.Property<string>("Name");
-                    
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasAnnotation("MaxLength", 70);
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasAnnotation("MaxLength", 40);
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasAnnotation("MaxLength", 40);
+
+                    b.Property<string>("Email")
+                        .IsRequired();
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasAnnotation("MaxLength", 160);
+
                     b.Property<DateTime>("OrderDate");
-                    
-                    b.Property<string>("Phone");
-                    
-                    b.Property<string>("PostalCode");
-                    
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasAnnotation("MaxLength", 24);
+
+                    b.Property<string>("PostalCode")
+                        .IsRequired()
+                        .HasAnnotation("MaxLength", 10);
+
                     b.Property<bool>("Processed");
-                    
-                    b.Property<string>("State");
-                    
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasAnnotation("MaxLength", 40);
+
                     b.Property<decimal>("Total");
-                    
-                    b.Property<string>("Username");
-                    
-                    b.Key("OrderId");
+
+                    b.Property<string>("Username")
+                        .IsRequired();
+
+                    b.HasKey("OrderId");
                 });
-            
-            builder.Entity("PartsUnlimited.Models.OrderDetail", b =>
+
+            modelBuilder.Entity("PartsUnlimited.Models.OrderDetail", b =>
                 {
                     b.Property<int>("OrderDetailId")
-                        .GenerateValueOnAdd()
-                        .StoreGeneratedPattern(StoreGeneratedPattern.Identity);
-                    
+                        .ValueGeneratedOnAdd();
+
                     b.Property<int>("OrderId");
-                    
+
                     b.Property<int>("ProductId");
-                    
+
                     b.Property<int>("Quantity");
-                    
+
                     b.Property<decimal>("UnitPrice");
-                    
-                    b.Key("OrderDetailId");
+
+                    b.HasKey("OrderDetailId");
                 });
-            
-            builder.Entity("PartsUnlimited.Models.Product", b =>
+
+            modelBuilder.Entity("PartsUnlimited.Models.Product", b =>
                 {
                     b.Property<int>("ProductId")
-                        .GenerateValueOnAdd()
-                        .StoreGeneratedPattern(StoreGeneratedPattern.Identity);
-                    
+                        .ValueGeneratedOnAdd();
+
                     b.Property<int>("CategoryId");
-                    
+
                     b.Property<DateTime>("Created");
-                    
-                    b.Property<string>("Description");
-                    
+
+                    b.Property<string>("Description")
+                        .IsRequired();
+
                     b.Property<int>("Inventory");
-                    
+
                     b.Property<int>("LeadTime");
-                    
+
                     b.Property<decimal>("Price");
-                    
-                    b.Property<string>("ProductArtUrl");
-                    
-                    b.Property<string>("ProductDetails");
-                    
+
+                    b.Property<string>("ProductArtUrl")
+                        .IsRequired()
+                        .HasAnnotation("MaxLength", 1024);
+
+                    b.Property<string>("ProductDetails")
+                        .IsRequired();
+
                     b.Property<int>("RecommendationId");
-                    
+
                     b.Property<decimal>("SalePrice");
-                    
-                    b.Property<string>("SkuNumber");
-                    
-                    b.Property<string>("Title");
-                    
-                    b.Key("ProductId");
+
+                    b.Property<string>("SkuNumber")
+                        .IsRequired();
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasAnnotation("MaxLength", 160);
+
+                    b.HasKey("ProductId");
                 });
-            
-            builder.Entity("PartsUnlimited.Models.Raincheck", b =>
+
+            modelBuilder.Entity("PartsUnlimited.Models.Raincheck", b =>
                 {
                     b.Property<int>("RaincheckId")
-                        .GenerateValueOnAdd()
-                        .StoreGeneratedPattern(StoreGeneratedPattern.Identity);
-                    
+                        .ValueGeneratedOnAdd();
+
                     b.Property<string>("Name");
-                    
+
                     b.Property<int>("ProductId");
-                    
+
                     b.Property<int>("Quantity");
-                    
+
                     b.Property<double>("SalePrice");
-                    
+
                     b.Property<int>("StoreId");
-                    
-                    b.Key("RaincheckId");
+
+                    b.HasKey("RaincheckId");
                 });
-            
-            builder.Entity("PartsUnlimited.Models.Store", b =>
+
+            modelBuilder.Entity("PartsUnlimited.Models.Store", b =>
                 {
                     b.Property<int>("StoreId")
-                        .GenerateValueOnAdd()
-                        .StoreGeneratedPattern(StoreGeneratedPattern.Identity);
-                    
+                        .ValueGeneratedOnAdd();
+
                     b.Property<string>("Name");
-                    
-                    b.Key("StoreId");
+
+                    b.HasKey("StoreId");
                 });
-            
-            builder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityRoleClaim<string>", b =>
+
+            modelBuilder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityRoleClaim<string>", b =>
                 {
-                    b.Reference("Microsoft.AspNet.Identity.EntityFramework.IdentityRole")
-                        .InverseCollection()
-                        .ForeignKey("RoleId");
+                    b.HasOne("Microsoft.AspNet.Identity.EntityFramework.IdentityRole")
+                        .WithMany()
+                        .HasForeignKey("RoleId");
                 });
-            
-            builder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityUserClaim<string>", b =>
+
+            modelBuilder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityUserClaim<string>", b =>
                 {
-                    b.Reference("PartsUnlimited.Models.ApplicationUser")
-                        .InverseCollection()
-                        .ForeignKey("UserId");
+                    b.HasOne("PartsUnlimited.Models.ApplicationUser")
+                        .WithMany()
+                        .HasForeignKey("UserId");
                 });
-            
-            builder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityUserLogin<string>", b =>
+
+            modelBuilder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityUserLogin<string>", b =>
                 {
-                    b.Reference("PartsUnlimited.Models.ApplicationUser")
-                        .InverseCollection()
-                        .ForeignKey("UserId");
+                    b.HasOne("PartsUnlimited.Models.ApplicationUser")
+                        .WithMany()
+                        .HasForeignKey("UserId");
                 });
-            
-            builder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityUserRole<string>", b =>
+
+            modelBuilder.Entity("Microsoft.AspNet.Identity.EntityFramework.IdentityUserRole<string>", b =>
                 {
-                    b.Reference("Microsoft.AspNet.Identity.EntityFramework.IdentityRole")
-                        .InverseCollection()
-                        .ForeignKey("RoleId");
-                    
-                    b.Reference("PartsUnlimited.Models.ApplicationUser")
-                        .InverseCollection()
-                        .ForeignKey("UserId");
+                    b.HasOne("Microsoft.AspNet.Identity.EntityFramework.IdentityRole")
+                        .WithMany()
+                        .HasForeignKey("RoleId");
+
+                    b.HasOne("PartsUnlimited.Models.ApplicationUser")
+                        .WithMany()
+                        .HasForeignKey("UserId");
                 });
-            
-            builder.Entity("PartsUnlimited.Models.CartItem", b =>
+
+            modelBuilder.Entity("PartsUnlimited.Models.CartItem", b =>
                 {
-                    b.Reference("PartsUnlimited.Models.Product")
-                        .InverseCollection()
-                        .ForeignKey("ProductId");
+                    b.HasOne("PartsUnlimited.Models.Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId");
                 });
-            
-            builder.Entity("PartsUnlimited.Models.OrderDetail", b =>
+
+            modelBuilder.Entity("PartsUnlimited.Models.OrderDetail", b =>
                 {
-                    b.Reference("PartsUnlimited.Models.Order")
-                        .InverseCollection()
-                        .ForeignKey("OrderId");
-                    
-                    b.Reference("PartsUnlimited.Models.Product")
-                        .InverseCollection()
-                        .ForeignKey("ProductId");
+                    b.HasOne("PartsUnlimited.Models.Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId");
+
+                    b.HasOne("PartsUnlimited.Models.Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId");
                 });
-            
-            builder.Entity("PartsUnlimited.Models.Product", b =>
+
+            modelBuilder.Entity("PartsUnlimited.Models.Product", b =>
                 {
-                    b.Reference("PartsUnlimited.Models.Category")
-                        .InverseCollection()
-                        .ForeignKey("CategoryId");
+                    b.HasOne("PartsUnlimited.Models.Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId");
                 });
-            
-            builder.Entity("PartsUnlimited.Models.Raincheck", b =>
+
+            modelBuilder.Entity("PartsUnlimited.Models.Raincheck", b =>
                 {
-                    b.Reference("PartsUnlimited.Models.Product")
-                        .InverseCollection()
-                        .ForeignKey("ProductId");
-                    
-                    b.Reference("PartsUnlimited.Models.Store")
-                        .InverseCollection()
-                        .ForeignKey("StoreId");
+                    b.HasOne("PartsUnlimited.Models.Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId");
+
+                    b.HasOne("PartsUnlimited.Models.Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId");
                 });
         }
     }

@@ -1,10 +1,13 @@
 ﻿// Copyright (c) Microsoft. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-using Microsoft.AspNet.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using PartsUnlimited.WebsiteConfiguration;
 using System;
+using System.IO;
 using System.Text;
+using Microsoft.AspNetCore.Html;
+using System.Text.Encodings.Web;
 
 namespace PartsUnlimited
 {
@@ -12,7 +15,7 @@ namespace PartsUnlimited
     {
         public static IContentDeliveryNetworkConfiguration Configuration { get; set; }
 
-        public static HtmlString Image(this IHtmlHelper helper, string src, string alt = null)
+        public static IHtmlContent Image(this IHtmlHelper helper, string src, string alt = null)
         {
             if (string.IsNullOrWhiteSpace(src))
             {
@@ -28,16 +31,23 @@ namespace PartsUnlimited
                 img.MergeAttribute("alt", alt);
             }
 
-            return img.ToHtmlString(TagRenderMode.SelfClosing);
+            img.TagRenderMode = TagRenderMode.SelfClosing;
+            return img;
         }
 
-        public static HtmlString ImageBackground(this IHtmlHelper helper, string src)
+        public static IHtmlContent ImageBackground(this IHtmlHelper helper, string src)
         {
+            if (string.IsNullOrWhiteSpace(src))
+            {
+                throw new ArgumentOutOfRangeException(nameof(src), src, "Must not be null or whitespace");
+            }
+            
             var cdnSource = GetCdnSource(src);
-            return new HtmlString($"style = \"background-image: url('{cdnSource}')\"");
+            var encodedSource = HtmlEncoder.Default.Encode(cdnSource);
+            return new HtmlString($"style = \"background-image: url('{encodedSource}')\"");
         }
 
-        public static HtmlString Script(this IHtmlHelper helper, string contentPath)
+        public static IHtmlContent Script(this IHtmlHelper helper, string contentPath)
         {
             if (string.IsNullOrWhiteSpace(contentPath))
             {
@@ -54,13 +64,17 @@ namespace PartsUnlimited
                 script.MergeAttribute("type", "text/javascript");
                 script.MergeAttribute("src", path);
 
-                sb.AppendLine(script.ToString());
+                using (var writer = new StringWriter())
+                {
+                    script.WriteTo(writer, HtmlEncoder.Default);
+                    sb.AppendLine(writer.ToString());
+                }
             }
 
             return new HtmlString(sb.ToString());
         }
 
-        public static HtmlString Styles(this IHtmlHelper helper, string contentPath)
+        public static IHtmlContent Styles(this IHtmlHelper helper, string contentPath)
         {
             if (string.IsNullOrWhiteSpace(contentPath))
             {
@@ -77,7 +91,11 @@ namespace PartsUnlimited
                 script.MergeAttribute("rel", "stylesheet");
                 script.MergeAttribute("href", path);
 
-                sb.AppendLine(script.ToString());
+                using (var writer = new StringWriter())
+                {
+                    script.WriteTo(writer, HtmlEncoder.Default);
+                    sb.AppendLine(writer.ToString());
+                }
             }
 
             return new HtmlString(sb.ToString());

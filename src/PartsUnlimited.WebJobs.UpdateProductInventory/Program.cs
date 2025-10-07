@@ -2,20 +2,24 @@
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
 using System;
+using System.Threading.Tasks;
 using Microsoft.Azure.WebJobs;
-using Microsoft.Framework.Configuration;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace PartsUnlimited.WebJobs.UpdateProductInventory
 {
     public class Program
     {
-        public int Main(string[] args)
+        public static async Task<int> Main(string[] args)
         {
             var builder = new ConfigurationBuilder();
-            builder.Add(new JsonConfigurationSource("config.json"));
+            builder.AddJsonFile("config.json", optional: true);
             var config = builder.Build();
-            var webjobsConnectionString = config.Get("Data:AzureWebJobsStorage:ConnectionString");
-            var dbConnectionString = config.Get("Data:DefaultConnection:ConnectionString");
+            var webjobsConnectionString = config["Data:AzureWebJobsStorage:ConnectionString"];
+            var dbConnectionString = config["Data:DefaultConnection:ConnectionString"];
 
             if (string.IsNullOrWhiteSpace(webjobsConnectionString))
             {
@@ -29,10 +33,26 @@ namespace PartsUnlimited.WebJobs.UpdateProductInventory
                 return 10;
             }
 
-            var jobHostConfig = new JobHostConfiguration(webjobsConnectionString);
-            var host = new JobHost(jobHostConfig);
+            var host = new HostBuilder()
+                .ConfigureWebJobs(b =>
+                {
+                    b.AddAzureStorageQueues();
+                    b.AddAzureStorageBlobs();
+                })
+                .ConfigureLogging((context, b) =>
+                {
+                    b.AddConsole();
+                })
+                .ConfigureServices(services =>
+                {
+                    services.AddSingleton<IConfiguration>(config);
+                })
+                .Build();
 
-            host.RunAndBlock();
+            using (host)
+            {
+                await host.RunAsync();
+            }
             return 0;
         }
     }

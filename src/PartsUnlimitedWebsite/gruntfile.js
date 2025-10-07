@@ -1,4 +1,4 @@
-/// <binding BeforeBuild='copy-all' />
+/// <binding BeforeBuild='default' />
 
 /*
 This file in the main entry point for defining grunt tasks and using grunt plugins.
@@ -13,6 +13,7 @@ module.exports = function (grunt) {
                 options: {
                     targetDir: "wwwroot/lib",
                     install: true,
+                    copy: true,
                     layout: "byComponent",
                     cleanTargetDir: "true"
                 }

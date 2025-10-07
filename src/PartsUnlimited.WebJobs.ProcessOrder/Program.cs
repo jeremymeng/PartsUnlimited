@@ -1,40 +1,38 @@
 ﻿// Copyright (c) Microsoft. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-using System;
-using System.Linq;
 using Microsoft.Azure.WebJobs;
-using Microsoft.Framework.Configuration;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace PartsUnlimited.WebJobs.ProcessOrder
 {
     public class Program
     {
-        public int Main(string[] args)
+        public static async Task Main(string[] args)
         {
-            var builder = new ConfigurationBuilder();
-            builder.Add(new JsonConfigurationSource("config.json"));
-            var config = builder.Build();
-            var webjobsConnectionString = config.Get("Data:AzureWebJobsStorage:ConnectionString");
-            var dbConnectionString = config.Get("Data:DefaultConnection:ConnectionString");
-            if (string.IsNullOrWhiteSpace(webjobsConnectionString))
+            var builder = new HostBuilder();
+            builder.ConfigureWebJobs(b =>
             {
-                Console.WriteLine("The configuration value for Azure Web Jobs Connection String is missing.");
-                return 10;
-            }
-
-            if (string.IsNullOrWhiteSpace(dbConnectionString))
+                b.AddAzureStorageQueues();
+                b.AddAzureStorageBlobs();
+            });
+            builder.ConfigureLogging((context, b) =>
             {
-                Console.WriteLine("The configuration value for Database Connection String is missing.");
-                return 10;
+                b.AddConsole();
+            });
+            builder.ConfigureAppConfiguration(config =>
+            {
+                config.AddJsonFile("config.json", optional: true);
+            });
+
+            var host = builder.Build();
+            using (host)
+            {
+                await host.RunAsync();
             }
-
-            var jobHostConfig = new JobHostConfiguration(Configuration.Get("Data:AzureWebJobsStorage:ConnectionString"));
-            var host = new JobHost(jobHostConfig);
-            var methodInfo = typeof(Functions).GetMethods().First();
-
-            host.Call(methodInfo);
-            return 0;
         }
     }
 }

@@ -1,8 +1,8 @@
 ﻿// Copyright (c) Microsoft. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-using Microsoft.AspNet.Mvc;
-using Microsoft.Framework.Caching.Memory;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using PartsUnlimited.Models;
 using PartsUnlimited.ViewModels;
 using System;
@@ -15,6 +15,7 @@ namespace PartsUnlimited.Controllers
     {
         private readonly IPartsUnlimitedContext _db;
         private readonly IMemoryCache _cache;
+        public int roco_count = 1000;
 
         public HomeController(IPartsUnlimitedContext context, IMemoryCache memoryCache)
         {
@@ -108,6 +109,23 @@ namespace PartsUnlimited.Controllers
                     Source = CommunitySource.Facebook
                 }
             };
+        }
+
+
+        //stubbing in a recommendations action
+        public ActionResult Recommendations()
+        {
+            int count = 0;
+            while ( count < roco_count
+                   )
+            {
+                _db.Products
+                    .OrderByDescending(a => a.OrderDetails.Count())
+                    .Take(count++)
+                    .ToList();
+            }
+
+            return View();
         }
     }
 }
