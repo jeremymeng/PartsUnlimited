@@ -30,6 +30,31 @@ namespace PartsUnlimited.Utils
         }
 
         [Fact]
+        public void ImageBackground_NullSrc_ThrowsException()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => _myHtmlHelper.ImageBackground(null));
+            Assert.Throws<ArgumentOutOfRangeException>(() => _myHtmlHelper.ImageBackground(""));
+            Assert.Throws<ArgumentOutOfRangeException>(() => _myHtmlHelper.ImageBackground(" "));
+        }
+
+        [Fact]
+        public void ImageBackground_ValidSrc_EncodesOutput()
+        {
+            const string src = "test<script>alert('xss')</script>.png";
+            ContentDeliveryNetworkExtensions.Configuration = null;
+            
+            var result = _myHtmlHelper.ImageBackground(src);
+            
+            using (var writer = new StringWriter())
+            {
+                result.WriteTo(writer, HtmlEncoder.Default);
+                var output = writer.ToString();
+                Assert.DoesNotContain("<script>", output);
+                Assert.Contains("&lt;script&gt;", output);
+            }
+        }
+
+        [Fact]
         public void AltTagDisplayed()
         {
             const string src = "somepath.png";

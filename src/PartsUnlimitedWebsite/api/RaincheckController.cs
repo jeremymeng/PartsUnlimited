@@ -4,6 +4,7 @@
 using Microsoft.AspNetCore.Mvc;
 using PartsUnlimited.Models;
 using PartsUnlimited.Queries;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -32,8 +33,13 @@ namespace PartsUnlimited.WebApi
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public Task<int> Post([FromBody]Raincheck raincheck)
         {
+            if (!ModelState.IsValid)
+            {
+                throw new ArgumentException("Invalid model state");
+            }
             return _query.AddAsync(raincheck);
         }
     }

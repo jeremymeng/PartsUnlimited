@@ -1,7 +1,7 @@
 ﻿{
   "AdminRole": {
-    "UserName": "Administrator@test.com",
-    "Password": "YouShouldChangeThisPassword1!"
+    "UserName": "@Microsoft.KeyVault(SecretUri=https://your-keyvault.vault.azure.net/secrets/AdminUserName/)",
+    "Password": "@Microsoft.KeyVault(SecretUri=https://your-keyvault.vault.azure.net/secrets/AdminPassword/)"
   },
   "CDN": {
     "images": "/images",
@@ -32,10 +32,10 @@
     //  "ModelName": ""
     //},
     "ApplicationInsights": {
-      "InstrumentationKey": "efc04167-3227-40ff-aa88-46a271dba379"
+      "InstrumentationKey": "@Microsoft.KeyVault(SecretUri=https://your-keyvault.vault.azure.net/secrets/AppInsightsKey/)"
     }
   },
   "ConnectionStrings": {
-    "DefaultConnectionString": ""
+    "DefaultConnectionString": "@Microsoft.KeyVault(SecretUri=https://your-keyvault.vault.azure.net/secrets/DatabaseConnectionString/)"
   }
 }

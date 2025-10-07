@@ -37,8 +37,14 @@ namespace PartsUnlimited
 
         public static IHtmlContent ImageBackground(this IHtmlHelper helper, string src)
         {
+            if (string.IsNullOrWhiteSpace(src))
+            {
+                throw new ArgumentOutOfRangeException(nameof(src), src, "Must not be null or whitespace");
+            }
+            
             var cdnSource = GetCdnSource(src);
-            return new HtmlString($"style = \"background-image: url('{cdnSource}')\"");
+            var encodedSource = HtmlEncoder.Default.Encode(cdnSource);
+            return new HtmlString($"style = \"background-image: url('{encodedSource}')\"");
         }
 
         public static IHtmlContent Script(this IHtmlHelper helper, string contentPath)
